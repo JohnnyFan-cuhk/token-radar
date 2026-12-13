@@ -1,19 +1,15 @@
-// A working token-radar-01 entry (Node 22, standard library only).
+// Token Radar — radar-2-size entry (Node 22, standard library only).
 //
 // The program reads the sealed snapshot from /input/snapshot.json (or --input <file|dir>), scores every
-// pre-token protocol with the model in lib/model.ts, writes the ranked board to /output/board.json, and
-// copies this repository's dashboard/ and screenshots/ to /output. Last, it writes /output/dossier.json,
-// the summary the judge reads, with the vendored make.fun library.
-//
-// The dashboard is a static page, no framework and no network: dashboard/index.html, dashboard/app.css
-// and dashboard/app.js read /output/data.js, which this program writes from the same board. A starting
-// point, not a winner: it covers the watchlist, states the model and gives every protocol a farm plan.
-// Change the model, the page or the plan; keep the gate's shape.
+// rankable pre-token protocol with the model in lib/model.ts, writes the ranked board to /output/board.json,
+// copies this repository's dashboard/ and screenshots/ to /output, and writes /output/dossier.json with the
+// vendored make.fun library. The dashboard reads data.js, written from the same board, so the page's numbers
+// and the board's numbers cannot drift.
 //
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts --input ../input/snapshot.json
 
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { boardIssue, buildRadar, dataScript, parseSnapshot } from './lib/model.ts';
@@ -42,7 +38,21 @@ if (!existsSync(inputFile)) {
 }
 const out = arg('output', process.env.MAKEFUN_OUTPUT_DIR ?? '/output');
 
+// Read and sanity-check the snapshot before any model runs: a truncated or malformed feed must fail
+// loudly here rather than produce a quietly wrong board.
 const snapshot = parseSnapshot(readFileSync(inputFile, 'utf8'));
+const tvls = snapshot.protocols.map((p) => p.tvl_usd);
+const badRows = snapshot.protocols.filter((p) => !p.slug || !Number.isFinite(p.tvl_usd) || p.tvl_usd < 0).length;
+if (badRows > 0) {
+  process.stderr.write(`token radar: snapshot holds ${badRows} protocol(s) with no slug or a negative TVL; refusing to score it\n`);
+  process.exit(2);
+}
+const watchlistMissing = snapshot.watchlist.filter((slug) => !snapshot.protocols.some((p) => p.slug === slug));
+if (watchlistMissing.length > 0) {
+  process.stderr.write(`token radar: watchlist names ${watchlistMissing.length} slug(s) the protocols list lacks; coverage would be impossible\n`);
+  process.exit(2);
+}
+
 const { board, radar } = buildRadar(snapshot);
 const issue = boardIssue(board, snapshot);
 if (issue !== null) {
@@ -80,12 +90,21 @@ for (const name of shots) {
     process.stderr.write(`token radar: screenshots/${name}: a name is letters, digits and . _ -, 1 to 128 characters\n`);
     process.exit(1);
   }
+  const bytes = statSync(join(here, 'screenshots', name)).size;
+  if (bytes > SCREENSHOT_CAPS.max_bytes) {
+    process.stderr.write(`token radar: screenshots/${name} is ${bytes} bytes, over the ${SCREENSHOT_CAPS.max_bytes} cap; recompress it\n`);
+    process.exit(1);
+  }
 }
 
 // The dossier is written last: the scorer rebuilds it from this /output and compares bytes.
 writeFileSync(join(out, 'dossier.json'), buildDossier(out, { text_max_bytes: TEXT_MAX_BYTES, screenshots: SCREENSHOT_CAPS, dashboard: { max_files: 400, max_bytes: 4_194_304 } }));
 
+// A run report for the operator: what was scored, the snapshot's spread, and the top ranks by implied value.
+const top = board.slice(0, 5).map((r) => `${r.rank}. ${r.name} — tvl ${r.tvl_usd}, implied ${r.implied_value_usd}`);
 process.stdout.write(
   `token radar: ${snapshot.protocols.length} protocols, ${snapshot.watchlist.length} on the watchlist, ${board.length} rows scored (${radar.early_size} early, ${radar.live_size} live set aside)\n` +
-    `token radar: wrote ${join(out, 'board.json')}, ${join(out, 'data.js')}, ${join(out, 'dashboard')} (3 files), ${join(out, 'screenshots')} (${shots.length} images) and ${join(out, 'dossier.json')}\n`,
+    `token radar: snapshot tvl spread ${Math.min(...tvls)} .. ${Math.max(...tvls)}\n` +
+    `token radar: top ranks:\n  ${top.join('\n  ')}\n` +
+    `token radar: wrote ${join(out, 'board.json')}, ${join(out, 'data.js')}, ${join(out, 'dashboard')}, screenshots (${shots.length} images) and ${join(out, 'dossier.json')}\n`,
 );
