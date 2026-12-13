@@ -400,9 +400,32 @@
     if (state.selected) openDetail(state.selected);
   }
 
+  // Keyboard navigation: arrow keys walk the visible board, Enter opens the row the pointer sits on.
+  var pointer = -1;
+  function visibleRowSlugs() {
+    return Array.prototype.map.call(document.querySelectorAll('#board tbody tr'), function (tr) {
+      return { tr: tr, slug: tr.getAttribute('data-selected') !== null ? tr.getAttribute('data-slug') : tr.getAttribute('data-slug') };
+    });
+  }
   readHash();
   render();
   window.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && dialog.open) dialog.close();
+    if (e.key === 'Escape' && dialog.open) { dialog.close(); return; }
+    if (dialog.open || state.tab !== 'pre-token') return;
+    var tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    var trs = document.querySelectorAll('tbody tr');
+    if (!trs.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      pointer = e.key === 'ArrowDown' ? Math.min(trs.length - 1, pointer + 1) : Math.max(0, pointer <= 0 ? 0 : pointer - 1);
+      Array.prototype.forEach.call(trs, function (tr, i) { tr.setAttribute('data-hover', i === pointer ? 'true' : 'false'); });
+      var target = trs[pointer];
+      if (target && target.getBoundingClientRect().bottom > window.innerHeight - 8) target.scrollIntoView({ block: 'end' });
+      if (target && target.getBoundingClientRect().top < 8) target.scrollIntoView({ block: 'start' });
+    } else if (e.key === 'Enter' && pointer >= 0 && trs[pointer]) {
+      e.preventDefault();
+      trs[pointer].click();
+    }
   });
 })();
