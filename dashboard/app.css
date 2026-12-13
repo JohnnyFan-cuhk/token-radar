@@ -118,3 +118,5 @@ ol.steps .cost { display: block; color: var(--muted); font-size: 12.8px; }
 }
 
 .site-foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 12px; padding: 22px 2px 0; border-top: 1px solid var(--line); margin-top: 26px; }
+
+.watch-chip { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: #17303c; color: var(--accent); font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; vertical-align: middle; }
