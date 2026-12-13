@@ -280,14 +280,20 @@ const round4 = (n: number): number => Math.round(n * 1e4) / 1e4;
 /** A step as one string: its action, then its cost and time, within the gate's 20..600 characters. */
 export function stepText(step: FarmStep): string {
   let s = `${step.text} Cost: ${step.cost}. Time: ${step.time}.`;
-  if (s.length > 600) s = `${s.slice(0, 596)}...`;
+  if (s.length > 600) {
+    // cut at the last whole word under the cap, so no step ends mid-word
+    s = `${s.slice(0, 596).replace(/\s+\S*$/, '')}...`;
+  }
   if (s.length < 20) s = `${s} Hold the position and check the protocol's own page.`;
   return s;
 }
 
-/** The first chain a protocol names, or a neutral phrase. */
+/** The chain a farm plan names: the protocol's first major chain, else its first, else a neutral phrase. */
+const MAJOR_CHAINS = ['Ethereum', 'Base', 'Arbitrum', 'Solana', 'Optimism', 'Polygon'];
 function chainOf(p: SnapshotProtocol): string {
-  return p.chains.length > 0 ? p.chains[0]! : 'its main chain';
+  if (p.chains.length === 0) return 'its main chain';
+  const major = p.chains.find((c) => MAJOR_CHAINS.includes(c));
+  return major ?? p.chains[0]!;
 }
 
 /** Gas on a chain, in the range a farmer should budget. */
