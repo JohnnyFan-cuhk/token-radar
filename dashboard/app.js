@@ -3,6 +3,7 @@
 // inputs and the protocol's farm plan. No network: every byte it shows is in data.js.
 (function () {
   'use strict';
+  var NEWLINE = String.fromCharCode(10);
 
   var DATA = window.RADAR;
   if (!DATA) return;
@@ -381,9 +382,7 @@
       (function () {
         var note = el('span', { class: 'cost', text: '', 'aria-live': 'polite' });
         var copy = el('button', { class: 'close', type: 'button', text: 'Copy plan', onclick: function () {
-          var plan = row.name + ' (rank ' + row.rank + ') farm plan:
-' + steps.map(function (s) { return '- ' + s; }).join('
-');
+          var plan = row.name + ' (rank ' + row.rank + ') farm plan:' + NEWLINE + steps.map(function (s) { return '- ' + s; }).join(NEWLINE);
           function done(ok) { note.textContent = ok ? 'Plan copied to the clipboard.' : 'Copy failed: select the text and copy it by hand.'; }
           if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(plan).then(function () { done(true); }, function () { done(false); });
           else done(false);
