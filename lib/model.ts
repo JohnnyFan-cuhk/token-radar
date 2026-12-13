@@ -486,10 +486,9 @@ export function parseSnapshot(text: string): Snapshot {
 
 /** Why a board is not one the gate will take, or null: coverage, ranks, order, one shared implied value, and farm steps. */
 export function boardIssue(board: BoardRow[], snapshot: Snapshot): string | null {
-  const SLUG_OK = /^[A-Za-z0-9_-]{1,128}$/;
   const seen = new Set<string>();
   for (const r of board) {
-    if (!r.slug || r.slug.length > 128 || /\s/.test(r.slug) || !SLUG_OK.test(r.slug)) return `${r.slug || '(empty)'} is not a slug the gate accepts`;
+    if (typeof r.slug !== 'string' || r.slug.length < 1 || r.slug.length > 128 || /\s/.test(r.slug)) return `${r.slug || '(empty)'} is not a slug the gate accepts (1 to 128 characters, no whitespace)`;
     if (seen.has(r.slug)) return `${r.slug} appears more than once on the board`;
     seen.add(r.slug);
     if (typeof r.name !== 'string' || r.name.trim().length === 0) return `${r.slug} has an empty name`;
