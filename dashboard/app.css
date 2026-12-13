@@ -116,3 +116,5 @@ ol.steps .cost { display: block; color: var(--muted); font-size: 12.8px; }
   .fact { flex: 1 1 40%; }
   .count { width: 100%; margin-left: 0; }
 }
+
+.site-foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 12px; padding: 22px 2px 0; border-top: 1px solid var(--line); margin-top: 26px; }

@@ -397,6 +397,12 @@
     }
   }
 
+  function footer() {
+    return el('footer', { class: 'site-foot' },
+      el('span', { text: 'Snapshot ' + DATA.as_of + ' from ' + DATA.source.split('?')[0] + ' · floor $' + Math.round(DATA.floor_usd / 1e6) + 'M · model ' + DATA.model_version }),
+      el('span', { text: 'Implied value is a model claim, never a price or a promise that a token will exist.' })
+    );
+  }
   function render() {
     app.textContent = '';
     var shell = el('div', { class: 'shell' });
@@ -405,6 +411,7 @@
     shell.appendChild(controls());
     shell.appendChild(state.tab === 'pre-token' ? boardTable() : liveTable());
     if (state.tab === 'pre-token') shell.appendChild(modelPanel());
+    shell.appendChild(footer());
     app.appendChild(shell);
     app.setAttribute('aria-busy', 'false');
     if (!dialog.isConnected) app.appendChild(dialog);

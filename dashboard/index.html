@@ -3,12 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Token Radar: pre-token protocols ranked by an implied-value model over the sealed DefiLlama snapshot, with a costed farm plan for each. Local-only page, no network.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0f1c">
 <title>Token Radar: pre-token protocols ranked by implied value</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 <a class="skip" href="#board">Skip to the board</a>
 <main id="board" tabindex="-1" aria-busy="true"></main>
+<noscript>
+  <div style="max-width:680px;margin:40px auto;font-family:system-ui,sans-serif;color:#e6ecf8">
+    <h1>Token Radar needs JavaScript</h1>
+    <p>The board is rendered by this page from the data file written beside it (data.js). Enable JavaScript to see the ranked protocols, their model breakdown and farm plans. The page never touches the network: everything it shows is already in these files.</p>
+  </div>
+</noscript>
 <script src="../data.js"></script>
 <script src="app.js"></script>
 </body>
