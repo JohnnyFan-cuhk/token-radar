@@ -377,7 +377,19 @@
         var action = at >= 0 ? s.slice(0, at) : s;
         var tail = at >= 0 ? s.slice(at + 1) : '';
         return el('li', null, el('b', { text: action }), el('span', { class: 'cost', text: tail }));
-      }))
+      })),
+      (function () {
+        var note = el('span', { class: 'cost', text: '', 'aria-live': 'polite' });
+        var copy = el('button', { class: 'close', type: 'button', text: 'Copy plan', onclick: function () {
+          var plan = row.name + ' (rank ' + row.rank + ') farm plan:
+' + steps.map(function (s) { return '- ' + s; }).join('
+');
+          function done(ok) { note.textContent = ok ? 'Plan copied to the clipboard.' : 'Copy failed: select the text and copy it by hand.'; }
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(plan).then(function () { done(true); }, function () { done(false); });
+          else done(false);
+        } });
+        return el('div', { class: 'copyrow' }, copy, note);
+      })()
     ));
     if (typeof dialog.showModal === 'function') {
       if (!dialog.open) dialog.showModal();
